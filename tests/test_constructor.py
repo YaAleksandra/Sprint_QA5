@@ -1,74 +1,61 @@
 import pytest
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.action_chains import ActionChains
-import time
+from locators import *
+from helpers import Helpers
+from constants import BASE_URL
 
 class TestConstructor:
-    def test_buns_section(self, driver, wait):
+    def test_buns_section(self, driver, helpers):
         """Тест перехода к разделу 'Булки'"""
         # Открываем главную страницу
-        driver.get("https://stellarburgers.education-services.ru/")
-        
-        # Ждем полной загрузки страницы
-        wait.until(EC.visibility_of_element_located((By.XPATH, "//h1[text()='Соберите бургер']")))
-        time.sleep(2)
+        helpers.open_main_page(driver)
         
         # Сначала переходим на другой раздел, потом возвращаемся к Булки
         # Кликаем раздел "Соусы"
-        sauces_section = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Соусы']/..")))
-        sauces_section.click()
-        time.sleep(1)
+        sauces_section = helpers.wait_for_clickable(driver, SAUCES_SECTION)
+        helpers.click_with_actions(driver, sauces_section)
+        
+        # Ждем активации раздела "Соусы"
+        helpers.wait_for_section_change(driver, "Соусы")
         
         # Теперь кликаем раздел "Булки"
-        buns_section = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Булки']/..")))
-        buns_section.click()
-        time.sleep(1)
+        buns_section = helpers.wait_for_clickable(driver, BUNS_SECTION)
+        helpers.click_with_actions(driver, buns_section)
+        
+        # Ждем активации раздела "Булки"
+        helpers.wait_for_section_change(driver, "Булки")
         
         # Проверяем, что раздел "Булки" активен
-        active_section = wait.until(EC.visibility_of_element_located((By.XPATH, "//div[contains(@class, 'current')]")))
+        active_section = helpers.wait_for_element(driver, ACTIVE_SECTION)
         assert "Булки" in active_section.text, f"Раздел 'Булки' не активен. Активный раздел: {active_section.text}"
 
-    def test_sauces_section(self, driver, wait):
+    def test_sauces_section(self, driver, helpers):
         """Тест перехода к разделу 'Соусы'"""
         # Открываем главную страницу
-        driver.get("https://stellarburgers.education-services.ru/")
-        
-        # Ждем полной загрузки страницы
-        wait.until(EC.visibility_of_element_located((By.XPATH, "//h1[text()='Соберите бургер']")))
-        time.sleep(2)
+        helpers.open_main_page(driver)
         
         # Кликаем раздел "Соусы"
-        sauces_section = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Соусы']/..")))
+        sauces_section = helpers.wait_for_clickable(driver, SAUCES_SECTION)
+        helpers.click_with_actions(driver, sauces_section)
         
-        # Используем ActionChains для более надежного клика
-        actions = ActionChains(driver)
-        actions.move_to_element(sauces_section).click().perform()
-        
-        time.sleep(1)
+        # Ждем активации раздела "Соусы"
+        helpers.wait_for_section_change(driver, "Соусы")
         
         # Проверяем, что раздел "Соусы" активен
-        active_section = wait.until(EC.visibility_of_element_located((By.XPATH, "//div[contains(@class, 'current')]")))
+        active_section = helpers.wait_for_element(driver, ACTIVE_SECTION)
         assert "Соусы" in active_section.text, f"Раздел 'Соусы' не активен. Активный раздел: {active_section.text}"
 
-    def test_fillings_section(self, driver, wait):
+    def test_fillings_section(self, driver, helpers):
         """Тест перехода к разделу 'Начинки'"""
         # Открываем главную страницу
-        driver.get("https://stellarburgers.education-services.ru/")
-        
-        # Ждем полной загрузки страницы
-        wait.until(EC.visibility_of_element_located((By.XPATH, "//h1[text()='Соберите бургер']")))
-        time.sleep(2)
+        helpers.open_main_page(driver)
         
         # Кликаем раздел "Начинки"
-        fillings_section = wait.until(EC.element_to_be_clickable((By.XPATH, "//span[text()='Начинки']/..")))
+        fillings_section = helpers.wait_for_clickable(driver, FILLINGS_SECTION)
+        helpers.click_with_actions(driver, fillings_section)
         
-        # Используем ActionChains для более надежного клика
-        actions = ActionChains(driver)
-        actions.move_to_element(fillings_section).click().perform()
-        
-        time.sleep(1)
+        # Ждем активации раздела "Начинки"
+        helpers.wait_for_section_change(driver, "Начинки")
         
         # Проверяем, что раздел "Начинки" активен
-        active_section = wait.until(EC.visibility_of_element_located((By.XPATH, "//div[contains(@class, 'current')]")))
+        active_section = helpers.wait_for_element(driver, ACTIVE_SECTION)
         assert "Начинки" in active_section.text, f"Раздел 'Начинки' не активен. Активный раздел: {active_section.text}"
