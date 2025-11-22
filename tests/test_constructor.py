@@ -4,9 +4,10 @@ from helpers import Helpers
 from constants import BASE_URL
 
 class TestConstructor:
-    def test_buns_section(self, driver, helpers):
+    def test_buns_section(self, driver):
         """Тест перехода к разделу 'Булки'"""
-        # Открываем главную страницу
+        helpers = Helpers()
+        # Открываем главную страницуemail, password = registered_user
         helpers.open_main_page(driver)
         
         # Сначала переходим на другой раздел, потом возвращаемся к Булки
@@ -26,10 +27,11 @@ class TestConstructor:
         
         # Проверяем, что раздел "Булки" активен
         active_section = helpers.wait_for_element(driver, ACTIVE_SECTION)
-        assert "Булки" in active_section.text, f"Раздел 'Булки' не активен. Активный раздел: {active_section.text}"
+        assert "Булки" in active_section.text
 
-    def test_sauces_section(self, driver, helpers):
+    def test_sauces_section(self, driver):
         """Тест перехода к разделу 'Соусы'"""
+        helpers = Helpers()
         # Открываем главную страницу
         helpers.open_main_page(driver)
         
@@ -42,10 +44,11 @@ class TestConstructor:
         
         # Проверяем, что раздел "Соусы" активен
         active_section = helpers.wait_for_element(driver, ACTIVE_SECTION)
-        assert "Соусы" in active_section.text, f"Раздел 'Соусы' не активен. Активный раздел: {active_section.text}"
+        assert "Соусы" in active_section.text
 
     def test_fillings_section(self, driver, helpers):
         """Тест перехода к разделу 'Начинки'"""
+        helpers = Helpers()
         # Открываем главную страницу
         helpers.open_main_page(driver)
         
@@ -58,4 +61,4 @@ class TestConstructor:
         
         # Проверяем, что раздел "Начинки" активен
         active_section = helpers.wait_for_element(driver, ACTIVE_SECTION)
-        assert "Начинки" in active_section.text, f"Раздел 'Начинки' не активен. Активный раздел: {active_section.text}"
+        assert "Начинки" in active_section.text

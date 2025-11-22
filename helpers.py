@@ -33,6 +33,12 @@ class Helpers:
     def login_user(driver, email, password):
         """Вход пользователя"""
         Helpers.open_main_page(driver)
+
+        try:
+            driver.find_element(*ORDER_BUTTON)
+            return
+        except:
+            pass
         
         # Кликаем кнопку "Войти в аккаунт"
         login_button = Helpers.wait_for_clickable(driver, LOGIN_BUTTON_MAIN)
@@ -64,3 +70,32 @@ class Helpers:
         WebDriverWait(driver, timeout).until(
             lambda driver: expected_text in driver.find_element(*ACTIVE_SECTION).text
         )
+
+        def open_main_page(self, driver):
+        """Открытие главной страницы (экземплярный метод)"""
+        driver.get(BASE_URL)
+        self.wait_for_element(driver, MAIN_PAGE_TITLE)
+    
+    def login_user(self, driver, email, password):
+        """Вход пользователя (экземплярный метод)"""
+        self.open_main_page(driver)
+        
+        try:
+            driver.find_element(*ORDER_BUTTON)
+            return
+        except:
+            pass
+        
+        login_button = self.wait_for_clickable(driver, LOGIN_BUTTON_MAIN)
+        login_button.click()
+        
+        email_input = self.wait_for_element(driver, EMAIL_INPUT_LOGIN)
+        email_input.send_keys(email)
+        
+        password_input = driver.find_element(*PASSWORD_INPUT_LOGIN)
+        password_input.send_keys(password)
+        
+        login_button = driver.find_element(*LOGIN_BUTTON)
+        login_button.click()
+        
+        self.wait_for_element(driver, ORDER_BUTTON)

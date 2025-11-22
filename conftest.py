@@ -18,35 +18,41 @@ def driver():
     try:
         service = Service(ChromeDriverManager().install())
         driver = webdriver.Chrome(service=service, options=chrome_options)
-    except Exception as e:
-        print(f"Error with webdriver-manager: {e}")
+    except Exception:
         driver = webdriver.Chrome(options=chrome_options)
     
     yield driver
     driver.quit()
 
-@pytest.fixture
-def helpers():
-    """Фикстура для вспомогательных методов"""
-    return Helpers
+@pytest.fixture(scope="session")
+def test_user_credentials():
+    """Фикстура для одного тестового пользователя на все тесты"""
+    name = generate_name()
+    email = generate_email("99")
+    password = generate_password(6)
+    
+    return name, email, password
 
-def register_user(driver, name, email, password):
-    """Вспомогательная функция для регистрации пользователя"""
-    helpers = Helpers()
+@pytest.fixture
+def registered_user(driver, test_user_credentials):
+    """Фикстура для зарегистрированного пользователя"""
+    name, email, password = test_user_credentials
     
-    # Открываем главную страницу
-    helpers.open_main_page(driver)
+    # Регистрируем пользователя
+    Helpers.open_main_page(driver)
+    try:
+        driver.find_element(*ORDER_BUTTON)
+        return
+    except:
+        pass
     
-    # Кликаем кнопку "Войти в аккаунт"
-    login_button = helpers.wait_for_clickable(driver, LOGIN_BUTTON_MAIN)
+    login_button = Helpers.wait_for_clickable(driver, LOGIN_BUTTON_MAIN)
     login_button.click()
     
-    # Кликаем ссылку "Зарегистрироваться"
-    register_link = helpers.wait_for_clickable(driver, REGISTER_LINK)
+    register_link = Helpers.wait_for_clickable(driver, REGISTER_LINK)
     register_link.click()
     
-    # Заполняем форму регистрации
-    name_input = helpers.wait_for_element(driver, NAME_INPUT_REGISTER)
+    name_input = Helpers.wait_for_element(driver, NAME_INPUT_REGISTER)
     name_input.clear()
     name_input.send_keys(name)
     
@@ -58,17 +64,8 @@ def register_user(driver, name, email, password):
     password_input.clear()
     password_input.send_keys(password)
     
-    # Кликаем кнопку "Зарегистрироваться"
     register_button = driver.find_element(*REGISTER_BUTTON)
     register_button.click()
     
-    return email, password
-
-@pytest.fixture
-def registered_user(driver):
-    """Фикстура для зарегистрированного пользователя"""
-    name = generate_name()
-    email = generate_email("99")
-    password = generate_password(6)
-    
-    return register_user(driver, name, email, password)
+    # Ждем завершения регистрации
+    Helpers.wait_for_element(driver, LOGIN_PAGE_TITLE)

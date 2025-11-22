@@ -3,20 +3,21 @@ from locators import *
 from helpers import Helpers
 
 class TestLogin:
-    def test_login_from_main_page(self, driver, helpers, registered_user):
+    def test_login_from_main_page(self, driver, test_user_credentials, registered_user):
         """Тест входа через кнопку на главной странице"""
-        email, password = registered_user
+        name, email, password = test_user_credentials
+        helpers = Helpers()  # Создаем экземпляр класса
         
-        # Используем вспомогательный метод для входа
         helpers.login_user(driver, email, password)
-        
+      
         # Проверяем, что вход выполнен
         order_button = helpers.wait_for_element(driver, ORDER_BUTTON)
         assert order_button.is_displayed(), "Вход не выполнен"
 
-    def test_login_from_personal_account(self, driver, helpers, registered_user):
+    def test_login_from_personal_account(self, driver, helpers, test_user_credentials):
         """Тест входа через кнопку 'Личный кабинет'"""
-        email, password = registered_user
+        name, email, password = test_user_credentials
+        helpers = Helpers()
         
         # Открываем главную страницу
         helpers.open_main_page(driver)
@@ -40,9 +41,10 @@ class TestLogin:
         order_button = helpers.wait_for_element(driver, ORDER_BUTTON)
         assert order_button.is_displayed(), "Вход не выполнен"
 
-    def test_login_from_registration_page(self, driver, helpers, registered_user):
+    def test_login_from_registration_page(self, driver, test_user_credentials):
         """Тест входа через кнопку в форме регистрации"""
-        email, password = registered_user
+        name, email, password = test_user_credentials
+        helpers = Helpers()
         
         # Открываем главную страницу
         helpers.open_main_page(driver)
@@ -73,9 +75,10 @@ class TestLogin:
         order_button = helpers.wait_for_element(driver, ORDER_BUTTON)
         assert order_button.is_displayed(), "Вход не выполнен"
 
-    def test_login_from_password_recovery(self, driver, helpers, registered_user):
+    def test_login_from_password_recovery(self, driver, test_user_credentials):
         """Тест входа через кнопку в форме восстановления пароля"""
-        email, password = registered_user
+        name, email, password = test_user_credentials
+        helpers = Helpers()
         
         # Открываем главную страницу
         helpers.open_main_page(driver)
