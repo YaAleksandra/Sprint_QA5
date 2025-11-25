@@ -12,7 +12,7 @@ ORDER_BUTTON = (By.XPATH, "//button[text()='Оформить заказ']")
 BUNS_SECTION = (By.XPATH, "//span[text()='Булки']/..")
 SAUCES_SECTION = (By.XPATH, "//span[text()='Соусы']/..")
 FILLINGS_SECTION = (By.XPATH, "//span[text()='Начинки']/..")
-ACTIVE_SECTION = (By.XPATH, "//div[contains(@class, 'current')]")
+ACTIVE_SECTION = (By.XPATH, "//div[contains(@class, 'current') and not(contains(@class, 'undefined'))]")
 
 # Страница входа
 LOGIN_PAGE_TITLE = (By.XPATH, "//h2[text()='Вход']")

@@ -5,7 +5,13 @@ from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
 from helpers import Helpers
 from locators import *
-from utils import generate_name, generate_email, generate_password
+
+# Данные существующего пользователя для тестов
+EXISTING_USER = {
+    "name": "Саша",
+    "email": "Alex_Ivanova_5_378@ya.ru",
+    "password": "Allok@"
+}
 
 @pytest.fixture
 def driver():
@@ -22,50 +28,43 @@ def driver():
         driver = webdriver.Chrome(options=chrome_options)
     
     yield driver
+ 
+    # Выходим из аккаунта перед закрытием браузера
+    try:
+        helpers = Helpers(driver)
+        if helpers.is_user_logged_in():
+            helpers.logout_user()
+    except:
+        pass
+    
     driver.quit()
 
-@pytest.fixture(scope="session")
-def test_user_credentials():
-    """Фикстура для одного тестового пользователя на все тесты"""
+@pytest.fixture
+def helpers(driver):
+    """Фикстура для хелпера"""
+    return Helpers(driver)
+
+@pytest.fixture
+def existing_user():
+    """Фикстура для существующего пользователя"""
+    return EXISTING_USER
+
+@pytest.fixture
+def registered_user(driver, helpers, existing_user):
+    """Фикстура для зарегистрированного и разлогиненного пользователя"""
+    # Убеждаемся, что пользователь разлогинен
+    helpers.logout_user()
+    
+    return existing_user
+
+@pytest.fixture
+def user_credentials():
+    """Фикстура для генерации тестовых данных пользователя"""
+    from utils import generate_name, generate_email, generate_password
+    
     name = generate_name()
     email = generate_email("99")
     password = generate_password(6)
     
     return name, email, password
 
-@pytest.fixture
-def registered_user(driver, test_user_credentials):
-    """Фикстура для зарегистрированного пользователя"""
-    name, email, password = test_user_credentials
-    
-    # Регистрируем пользователя
-    Helpers.open_main_page(driver)
-    try:
-        driver.find_element(*ORDER_BUTTON)
-        return
-    except:
-        pass
-    
-    login_button = Helpers.wait_for_clickable(driver, LOGIN_BUTTON_MAIN)
-    login_button.click()
-    
-    register_link = Helpers.wait_for_clickable(driver, REGISTER_LINK)
-    register_link.click()
-    
-    name_input = Helpers.wait_for_element(driver, NAME_INPUT_REGISTER)
-    name_input.clear()
-    name_input.send_keys(name)
-    
-    email_input = driver.find_element(*EMAIL_INPUT_REGISTER)
-    email_input.clear()
-    email_input.send_keys(email)
-    
-    password_input = driver.find_element(*PASSWORD_INPUT_REGISTER)
-    password_input.clear()
-    password_input.send_keys(password)
-    
-    register_button = driver.find_element(*REGISTER_BUTTON)
-    register_button.click()
-    
-    # Ждем завершения регистрации
-    Helpers.wait_for_element(driver, LOGIN_PAGE_TITLE)
